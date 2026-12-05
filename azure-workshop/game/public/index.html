@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Flappy Azure</title>
+<style>
+  body { margin:0; background:#0b1d3a; color:#fff; font-family:Verdana,sans-serif;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; }
+  canvas { background:#4fc3f7; border:4px solid #fff; border-radius:8px; max-width:95vw; touch-action:none; }
+  p { opacity:.8; font-size:.9rem; }
+</style>
+</head>
+<body>
+<canvas id="c" width="360" height="540"></canvas>
+<p>Пробіл / клік / дотик — стрибок</p>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+// ✏️ НАЛАШТУВАННЯ: змініть і задеплойте знову
+const GRAVITY = 0.45, JUMP = -7.5, GAP = 150, SPEED = 2.4, BIRD_EMOJI = '☁️';
+let bird, pipes, score, best = 0, state, frame;
+function reset() { bird = {y:250, v:0}; pipes = []; score = 0; frame = 0; state = 'ready'; }
+function flap() {
+  if (state === 'over') return reset();
+  state = 'play'; bird.v = JUMP;
+}
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); flap(); } });
+cv.addEventListener('pointerdown', flap);
+function update() {
+  if (state !== 'play') return;
+  frame++; bird.v += GRAVITY; bird.y += bird.v;
+  if (frame % 90 === 1) pipes.push({x:360, top:60 + Math.random()*(540-GAP-120), passed:false});
+  pipes.forEach(p => p.x -= SPEED);
+  pipes = pipes.filter(p => p.x > -60);
+  for (const p of pipes) {
+    if (!p.passed && p.x + 50 < 80) { p.passed = true; score++; best = Math.max(best, score); }
+    if (80+14 > p.x && 80-14 < p.x+50 && (bird.y-14 < p.top || bird.y+14 > p.top+GAP)) state = 'over';
+  }
+  if (bird.y > 540-14 || bird.y < 0) state = 'over';
+}
+function draw() {
+  ctx.clearRect(0,0,360,540);
+  ctx.fillStyle = '#2e7d32';
+  pipes.forEach(p => { ctx.fillRect(p.x,0,50,p.top); ctx.fillRect(p.x,p.top+GAP,50,540); });
+  ctx.font = '32px serif'; ctx.textAlign = 'center';
+  ctx.fillText(BIRD_EMOJI, 80, bird.y + 11);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 32px Verdana'; ctx.fillText(score, 180, 50);
+  ctx.font = '16px Verdana';
+  if (state === 'ready') ctx.fillText('Натисни, щоб почати', 180, 300);
+  if (state === 'over') { ctx.font = 'bold 28px Verdana'; ctx.fillText('Кінець гри', 180, 270);
+    ctx.font = '16px Verdana'; ctx.fillText('Рахунок: '+score+'  Рекорд: '+best, 180, 305);
+    ctx.fillText('Натисни, щоб спробувати ще', 180, 335); }
+}
+(function loop() { update(); draw(); requestAnimationFrame(loop); })();
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя візитка</title>
+<style>
+  /* ✏️ ЗМІНЮЙТЕ КОЛЬОРИ ТУТ */
+  :root { --bg:#14213d; --card:#fca311; --ink:#14213d; --light:#e5e5e5; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg);
+         font-family:"Trebuchet MS",Verdana,sans-serif; padding:1rem; }
+  .card { background:var(--card); color:var(--ink); width:min(92vw,420px); padding:2rem;
+          border-radius:6px 28px 6px 28px; box-shadow:12px 12px 0 var(--light);
+          transform:rotate(-1.5deg); transition:transform .3s; }
+  .card:hover { transform:rotate(0); }
+  .avatar { width:96px; height:96px; border-radius:50%; background:var(--ink); color:var(--card);
+            display:grid; place-items:center; font-size:2.6rem; font-weight:bold; margin-bottom:1rem; }
+  h1 { margin:0; font-size:2rem; }
+  .role { margin:.2rem 0 1rem; font-size:1.05rem; }
+  .tags span { display:inline-block; border:2px solid var(--ink); padding:.15rem .6rem;
+               margin:0 .3rem .4rem 0; border-radius:99px; font-size:.85rem; }
+  ul { list-style:none; padding:0; margin:1rem 0 0; }
+  li { margin:.35rem 0; } a { color:var(--ink); font-weight:bold; }
+  .hosted { margin-top:1.2rem; font-size:.75rem; opacity:.75; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <!-- ✏️ ЗАМІНІТЬ НА СВОЇ ДАНІ -->
+    <div class="avatar">ІП</div>
+    <h1>Іван Петренко</h1>
+    <p class="role">Студент 3-го курсу · майбутній хмарний інженер</p>
+    <div class="tags"><span>Python</span><span>Azure</span><span>Git</span></div>
+    <ul>
+      <li>📧 <a href="mailto:ivan@example.com">ivan@example.com</a></li>
+      <li>💻 <a href="https://github.com/">github.com/ivan</a></li>
+      <li>🎓 Група КН-31</li>
+    </ul>
+    <p class="hosted">Працює на Azure App Service ☁️</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Погода наживо</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3"></script>
+<style>
+  body { margin:0; font-family:Verdana,sans-serif; background:linear-gradient(160deg,#0f2027,#2c5364); color:#fff;
+         min-height:100vh; display:flex; justify-content:center; padding:1rem; }
+  main { width:min(100%,760px); }
+  form { display:flex; gap:.5rem; margin:1rem 0; }
+  input { flex:1; padding:.7rem; border-radius:8px; border:0; font-size:1rem; }
+  button { padding:.7rem 1.2rem; border:0; border-radius:8px; background:#ffd166; font-weight:bold; cursor:pointer; }
+  .now { font-size:4rem; margin:.5rem 0 0; } .meta { opacity:.85; }
+  .panel { background:rgba(255,255,255,.1); border-radius:14px; padding:1rem; margin-top:1rem; }
+  .days { display:flex; gap:.5rem; flex-wrap:wrap; } .day { flex:1 1 90px; text-align:center; font-size:.9rem; }
+  .day b { display:block; font-size:1.6rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="city">Погода</h1>
+  <form id="f"><input id="q" value="Львів" placeholder="Введіть місто"><button>Показати</button></form>
+  <div class="panel"><p class="now" id="now">—</p><p class="meta" id="meta"></p></div>
+  <div class="panel"><canvas id="chart" height="140"></canvas></div>
+  <div class="panel days" id="days"></div>
+</main>
+<script>
+let chart;
+const ICON = c => c===0?'☀️':c<4?'⛅':c<50?'🌫️':c<70?'🌧️':c<80?'❄️':c<90?'🌦️':'⛈️';
+async function load(name) {
+  const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=uk&name='+encodeURIComponent(name))).json();
+  if (!g.results) { alert('Місто не знайдено'); return; }
+  const {latitude:la, longitude:lo, name:n, country} = g.results[0];
+  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,wind_speed_10m,weather_code&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=5`)).json();
+  document.getElementById('city').textContent = n + ', ' + country;
+  document.getElementById('now').textContent = ICON(w.current.weather_code) + ' ' + Math.round(w.current.temperature_2m) + '°C';
+  document.getElementById('meta').textContent = 'Вітер: ' + w.current.wind_speed_10m + ' км/год';
+  const h = w.hourly.time.slice(0,48), t = w.hourly.temperature_2m.slice(0,48);
+  chart?.destroy();
+  chart = new Chart(document.getElementById('chart'), { type:'line',
+    data:{ labels:h.map(x=>x.slice(5,13).replace('T',' ')), datasets:[{label:'Температура, °C (48 год)', data:t, borderColor:'#ffd166', tension:.4, pointRadius:0}] },
+    options:{ plugins:{legend:{labels:{color:'#fff'}}}, scales:{x:{ticks:{color:'#fff',maxTicksLimit:8}},y:{ticks:{color:'#fff'}}} } });
+  document.getElementById('days').innerHTML = w.daily.time.map((d,i)=>
+    `<div class="day">${d.slice(5)}<b>${ICON(w.daily.weather_code[i])}</b>${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°</div>`).join('');
+}
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); load(document.getElementById('q').value); });
+load('Львів');
+</script>
+</body>
+</html>
