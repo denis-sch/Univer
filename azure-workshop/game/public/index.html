@@ -17,7 +17,7 @@
 <script>
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 // ✏️ НАЛАШТУВАННЯ: змініть і задеплойте знову
-const GRAVITY = 0.45, JUMP = -7.5, GAP = 150, SPEED = 2.4, BIRD_EMOJI = '☁️';
+const GRAVITY = 0.45, JUMP = -7.5, GAP = 150, SPEED = 2.4, BIRD_COLOR = '#ffd54f';
 let bird, pipes, score, best = 0, state, frame;
 function reset() { bird = {y:250, v:0}; pipes = []; score = 0; frame = 0; state = 'ready'; }
 function flap() {
@@ -38,12 +38,29 @@ function update() {
   }
   if (bird.y > 540-14 || bird.y < 0) state = 'over';
 }
+function drawBird(x, y, v) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.rotate(Math.max(-0.5, Math.min(1, v * 0.06)));
+  ctx.lineWidth = 2; ctx.strokeStyle = '#5d4037';
+  ctx.fillStyle = BIRD_COLOR;                       // тіло
+  ctx.beginPath(); ctx.ellipse(0, 0, 18, 14, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff7043';                        // дзьоб
+  ctx.beginPath(); ctx.moveTo(14, -3); ctx.lineTo(27, 2); ctx.lineTo(14, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff';                           // око
+  ctx.beginPath(); ctx.arc(8, -6, 5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.arc(10, -6, 2, 0, 7); ctx.fill();
+  const w = state === 'play' ? Math.sin(frame * 0.4) * 5 : 0;
+  ctx.fillStyle = '#ffb300';                        // крило
+  ctx.beginPath(); ctx.ellipse(-6, 3 + w, 10, 6, -0.3, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 function draw() {
   ctx.clearRect(0,0,360,540);
   ctx.fillStyle = '#2e7d32';
   pipes.forEach(p => { ctx.fillRect(p.x,0,50,p.top); ctx.fillRect(p.x,p.top+GAP,50,540); });
-  ctx.font = '32px serif'; ctx.textAlign = 'center';
-  ctx.fillText(BIRD_EMOJI, 80, bird.y + 11);
+  drawBird(80, bird.y, bird.v);
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#fff'; ctx.font = 'bold 32px Verdana'; ctx.fillText(score, 180, 50);
   ctx.font = '16px Verdana';
   if (state === 'ready') ctx.fillText('Натисни, щоб почати', 180, 300);
@@ -51,8 +68,8 @@ function draw() {
     ctx.font = '16px Verdana'; ctx.fillText('Рахунок: '+score+'  Рекорд: '+best, 180, 305);
     ctx.fillText('Натисни, щоб спробувати ще', 180, 335); }
 }
-(function loop() { update(); draw(); requestAnimationFrame(loop); })();
 reset();
+(function loop() { update(); draw(); requestAnimationFrame(loop); })();
 </script>
 </body>
 </html>

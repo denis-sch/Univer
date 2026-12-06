@@ -5,4 +5,4 @@
 - `weather/` Дашборд погоди (Python Flask + Open-Meteo, ключ API не потрібен)
 
 Інструкція для студентів: `CHECKLIST.md`.
-Зробіть репозиторій GitHub Template і викладіть цю папку.
+
