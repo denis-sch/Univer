@@ -63,7 +63,7 @@ cd Univer/azure-workshop
 
 ```bash
 cd card      # або game
-az webapp up --name <ПРІЗВИЩЕ>-card --runtime "NODE:20-lts" --sku F1 --location westeurope
+az webapp up --name <ПРІЗВИЩЕ>-card --runtime "NODE:22-lts" --sku F1 --location westeurope
 ```
 ```bash
 cd weather
