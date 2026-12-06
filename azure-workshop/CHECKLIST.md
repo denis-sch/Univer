@@ -56,7 +56,7 @@ game-deploy.zip                  game-deploy.zip
 1. На порталі натисніть іконку **Cloud Shell** (`>_`), оберіть **Bash**. Якщо просить сховище: «No storage account required».
 2. Отримайте код:
 ```bash
-git clone https://github.com/Univer.git
+git clone https://github.com/denis-sch/Univer.git
 cd Univer/azure-workshop
 ```
 3. Перейдіть у папку застосунку й розгорніть:
